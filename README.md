@@ -5,7 +5,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Package Manager](https://img.shields.io/badge/uv-fast%20packaging-DE5FE9.svg?logo=astral&logoColor=white)](https://github.com/astral-sh/uv)
 [![Docker](https://img.shields.io/badge/Docker-Desktop%20%2F%20WSL2-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com/)
-[![LeetCode](https://img.shields.io/badge/LeetCode-60%20Solved%20%7C%2031%20Medium-FFA116.svg?logo=leetcode&logoColor=white)](https://leetcode.cn/u/serene-i3assirxg/)
+[![LeetCode](https://img.shields.io/badge/LeetCode-79%20Solved%20%7C%2043%20Medium-FFA116.svg?logo=leetcode&logoColor=white)](https://leetcode.cn/u/serene-i3assirxg/)
 [![Code Style](https://img.shields.io/badge/Code%20Style-Defensive%20PEP8-000000.svg)](https://peps.python.org/pep-0008/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -27,7 +27,7 @@ flowchart LR
 
 | 阶段 | 周期 | 核心攻关方向 | 关键交付物 / 里程碑 | 状态 |
 |---|---|---|---|:---:|
-| **阶段 0** | **W1–W14** | **工程筑基与现代 Python 工具链**<br>• `uv` 极速虚拟环境与依赖管理<br>• WSL2 + Docker 容器化隔离沙箱<br>• 类型系统（`typing`）与防御性编程<br>• 原生手写 ReAct 循环、FastAPI + SSE 流式传输 | • `w1_check.py` 环境与计算自检<br>• `w2_data_process.py` 生产级数据管道<br>• 手撕 Mini-Agent（100 行 ReAct）<br>• 算法进度：**60 题（Medium 31）** | 🔥 **进行中** |
+| **阶段 0** | **W1–W14** | **工程筑基与现代 Python 工具链**<br>• `uv` 极速虚拟环境与依赖管理<br>• WSL2 + Docker 容器化隔离沙箱<br>• 类型系统（`typing`）与防御性编程<br>• 原生手写 ReAct 循环、FastAPI + SSE 流式传输 | • `w1_check.py` 环境与计算自检<br>• `w2_data_process.py` 生产级数据管道<br>• 手撕 Mini-Agent（100 行 ReAct）<br>• W7: WSL 日志分析 + FastAPI 契约网关<br>• 算法进度：**79 题（Medium 43）** | 🔥 **进行中** |
 | **阶段 1** | **W15–W26** | **大模型底层结构与数学推导**<br>• PyTorch 5 步训练循环与张量计算<br>• 从零手撕 Multi-Head Attention 与因果掩码<br>• mini-GPT 搭建、自回归生成、KV Cache 与 GQA 显存推导 | • 从零实现 Transformer 核心算子<br>• LoRA 低秩微调实战验证 | ⏳ 待启动 |
 | **阶段 2** | **W27–W36** | **工业级垂直领域 RAG 知识库系统**<br>• 混合检索（BM25 + 向量召回）与 RRF 融合去重<br>• Cross-Encoder 语义重排序（Re-ranking）<br>• Ragas 自动化量化评测（忠实度/上下文召回率） | • **项目 1：企业级 RAG 问答服务**<br>• 完整的 Benchmark 与量化评测报告 | ⏳ 待启动 |
 | **阶段 3** | **W37–W52** | **生产级复杂状态机 Agent 系统**<br>• LangGraph 图状态机流转控制<br>• MCP (Model Context Protocol) 协议服务解耦<br>• 写操作严格幂等校验与 Docker 执行沙箱 | • **项目 2：生产级自动化 Agent**<br>• 50 条黄金评测集与 Badcase 归因闭环 | ⏳ 待启动 |
@@ -50,8 +50,16 @@ D:\Agent-Learning\
 │   └── wall3_backpressure.py # 墙 3: 假限流与无背压内存爆炸 vs 生产级有界队列
 ├── async_core/              # W6: 工业级异步基础设施核心包（限流 / 重试 / 背压池）
 │   ├── __init__.py          # 模块导出定义
-│   ├── ratelimit.py         # 令牌桶限流器（待实现）
+│   ├── ratelimit.py         # 令牌桶限流器
+│   ├── retry.py             # 指数退避重试装饰器
+│   ├── worker_pool.py       # 有界背压工作池
 │   └── tests/               # 自动化单元测试集 (TDD 规范)
+├── w6_main.py               # W6: 异步并发压测入口脚本
+├── docs/
+│   └── async_benchmark.md   # W6: 高并发参数调优与 P50/P95/P99 基准报告
+├── w7_log_analyzer.sh       # W7: WSL2 Nginx 访问日志错误率与 TOP 10 统计脚本
+├── w7_fastapi_practice.py   # W7: FastAPI 服务骨架（中间件/Depends鉴权/校验/全局异常）
+├── test_w7_fastapi.py       # W7: FastAPI TestClient 端到端自动化测试
 ├── student.csv              # W2/W3: 数据源文件（含各种恶性边界用例）
 ├── result.json              # W2/W3: 结构化统计分析与异常日志导出报表
 ├── 待处理.md                # 技术债务与待复盘清单
@@ -333,6 +341,18 @@ flowchart TD
 
 ---
 
+### 7. W7 Git/Linux 工程脚本与 FastAPI 服务骨架
+
+* **`w7_log_analyzer.sh`（Linux/WSL2 日志分析）**：基于 `grep -v " /ping "`、`awk` 与 `sort | uniq -c | sort -nr` 统计访问日志错误率与 TOP 10 异常 IP/接口；仓库通过 `.gitattributes` 锁定 `*.sh` 为 `LF` 行尾，消除 Windows/WSL 跨平台执行故障。
+* **`w7_fastapi_practice.py` + `test_w7_fastapi.py`（FastAPI 网关骨架）**：打通完整 HTTP 请求 6 层生命周期：
+  1. **HTTP 中间件**：全局透传/生成 `X-Request-ID`，写入 `request.state` 并计算 `X-Process-Time-Ms` 响应头；
+  2. **按需依赖注入（`Depends`）**：通过 `Header` 校验 `X-API-Key` 保护 `/chat`，同时保留 `/ping` 公开探活；
+  3. **入参强校验**：`Path` / `Query` / `BaseModel + Field` 在进入业务逻辑前拦截非法类型与越界参数（422）；
+  4. **全局异常兜底**：`@app.exception_handler(AgentBusyError)` 捕获业务过载并结合 `request_id` 返回统一 `503` JSON；
+  5. **出口裁剪**：`response_model=ChatResponse` 自动剥离内部敏感字段（如 `internal_cost_yuan`、`debug_secret`），并配合 `TestClient` 实现一键回归测试。
+
+---
+
 ## 🚀 快速开始与本地复现
 
 ### 1. 环境准备
@@ -373,6 +393,11 @@ uv run python w4_mini_agent.py
 uv run python walls/wall1_blocking.py
 uv run python walls/wall2_cancel.py
 uv run python walls/wall3_backpressure.py
+
+# 6. 运行 W7 WSL 日志分析与 FastAPI 服务 / 自动化测试
+wsl bash w7_log_analyzer.sh
+uv run uvicorn w7_fastapi_practice:app --reload
+uv run pytest test_w7_fastapi.py -v
 ```
 
 ### 4. 验证交付物
